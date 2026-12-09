@@ -1,6 +1,3 @@
-cd ~/smk-automations
-
-cat > Jenkinsfile <<'EOF'
 pipeline {
     agent any
 
@@ -56,4 +53,3 @@ pipeline {
         }
     }
 }
-EOF
