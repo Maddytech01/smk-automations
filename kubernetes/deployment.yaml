@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: smk-website
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: smk-website
+
+  template:
+    metadata:
+      labels:
+        app: smk-website
+
+    spec:
+      containers:
+        - name: smk-automations
+          image: localhost/smk-automations:v2
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 80
