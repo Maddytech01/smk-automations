@@ -22,5 +22,9 @@ spec:
           image: localhost/smk-automations:v2
           imagePullPolicy: IfNotPresent
 
+          envFrom:
+            - configMapRef:
+                name: smk-config
+
           ports:
             - containerPort: 80

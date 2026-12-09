@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: smk-config
+
+data:
+  APP_NAME: "SMK Automations"
+  ENVIRONMENT: "development"
+  APP_VERSION: "v2"
