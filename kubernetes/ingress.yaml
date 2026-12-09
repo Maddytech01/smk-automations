@@ -4,14 +4,18 @@ metadata:
   name: smk-website-ingress
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - smk.local
+      secretName: smk-website-tls
   rules:
-  - host: smk.local
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: smk-website
-            port:
-              number: 80
+    - host: smk.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: smk-website
+                port:
+                  number: 80
