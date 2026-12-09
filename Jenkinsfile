@@ -25,17 +25,23 @@ pipeline {
             }
         }
 
+        stage('Export Container') {
+            steps {
+                sh '''
+                    rm -f smk-image.tar
+                    podman save --format docker-archive \
+                        -o smk-image.tar \
+                        smk-automations:jenkins-${BUILD_NUMBER}
+                '''
+            }
+        }
+
         stage('Security Scan') {
             steps {
                 sh '''
-                    export XDG_RUNTIME_DIR=/run/user/966
-                    export CONTAINER_HOST=unix:///run/user/966/podman/podman.sock
-
-                    trivy image \
-                        --image-src podman \
+                    trivy image --input smk-image.tar \
                         --exit-code 1 \
-                        --severity HIGH,CRITICAL \
-                        smk-automations:jenkins-${BUILD_NUMBER}
+                        --severity HIGH,CRITICAL
                 '''
             }
         }
