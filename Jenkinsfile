@@ -27,18 +27,16 @@ pipeline {
 
         stage('Security Scan') {
             steps {
-                withEnv([
-                    'XDG_RUNTIME_DIR=/run/user/966',
-                    'CONTAINER_HOST=unix:///run/user/966/podman/podman.sock'
-                ]) {
-                    sh '''
-                        trivy image \
-                            --image-src podman \
-                            --exit-code 1 \
-                            --severity HIGH,CRITICAL \
-                            smk-automations:jenkins-${BUILD_NUMBER}
-                    '''
-                }
+                sh '''
+                    export XDG_RUNTIME_DIR=/run/user/966
+                    export CONTAINER_HOST=unix:///run/user/966/podman/podman.sock
+
+                    trivy image \
+                        --image-src podman \
+                        --exit-code 1 \
+                        --severity HIGH,CRITICAL \
+                        smk-automations:jenkins-${BUILD_NUMBER}
+                '''
             }
         }
     }
