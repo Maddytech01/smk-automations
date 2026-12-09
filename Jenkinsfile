@@ -4,7 +4,6 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'SMK Automations - Source Checkout'
                 checkout scm
             }
         }
@@ -16,16 +15,26 @@ pipeline {
                     test -f style.css
                     test -f script.js
                     test -f Dockerfile
-                    echo "Website files validated successfully!"
+                    echo "Website validation successful"
                 '''
             }
         }
 
-        stage('Build Information') {
+        stage('Build Container') {
             steps {
                 sh '''
-                    echo "Project: SMK Automations"
-                    git --version
+                    podman build -t smk-automations:jenkins-${BUILD_NUMBER} .
+                '''
+            }
+        }
+
+        stage('Security Scan') {
+            steps {
+                sh '''
+                    trivy image --image-src podman \
+                    --exit-code 1 \
+                    --severity HIGH,CRITICAL \
+                    smk-automations:jenkins-${BUILD_NUMBER}
                 '''
             }
         }
@@ -33,10 +42,10 @@ pipeline {
 
     post {
         success {
-            echo 'SMK Automations pipeline completed successfully!'
+            echo 'SMK Automations CI/CD checks passed!'
         }
         failure {
-            echo 'Pipeline failed. Check the logs.'
+            echo 'Pipeline failed. Check the stage logs.'
         }
     }
 }
