@@ -27,15 +27,20 @@ pipeline {
                 '''
             }
         }
-
-        stage('Security Scan') {
-            steps {
-                sh '''
-                    trivy image --image-src podman \
-                    --exit-code 1 \
-                    --severity HIGH,CRITICAL \
-                    smk-automations:jenkins-${BUILD_NUMBER}
-                '''
+stage('Security Scan') {
+    steps {
+        withEnv(['CONTAINER_HOST=unix:///run/user/966/podman/podman.sock']) {
+            sh '''
+                trivy image \
+                --image-src podman \
+                --exit-code 1 \
+                --severity HIGH,CRITICAL \
+                smk-automations:jenkins-${BUILD_NUMBER}
+            '''
+        }
+    }
+}
+        
             }
         }
     }
