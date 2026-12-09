@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: smk-website-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: smk.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: smk-website
+            port:
+              number: 80
