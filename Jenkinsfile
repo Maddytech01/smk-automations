@@ -1,13 +1,10 @@
+cd ~/smk-automations
+
+cat > Jenkinsfile <<'EOF'
 pipeline {
     agent any
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Validate Website') {
             steps {
                 sh '''
@@ -27,30 +24,32 @@ pipeline {
                 '''
             }
         }
-stage('Security Scan') {
-    steps {
-        withEnv(['CONTAINER_HOST=unix:///run/user/966/podman/podman.sock']) {
-            sh '''
-                trivy image \
-                --image-src podman \
-                --exit-code 1 \
-                --severity HIGH,CRITICAL \
-                smk-automations:jenkins-${BUILD_NUMBER}
-            '''
-        }
-    }
-}
-        
+
+        stage('Security Scan') {
+            steps {
+                withEnv([
+                    'XDG_RUNTIME_DIR=/run/user/966',
+                    'CONTAINER_HOST=unix:///run/user/966/podman/podman.sock'
+                ]) {
+                    sh '''
+                        trivy image \
+                            --image-src podman \
+                            --exit-code 1 \
+                            --severity HIGH,CRITICAL \
+                            smk-automations:jenkins-${BUILD_NUMBER}
+                    '''
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'SMK Automations CI/CD checks passed!'
+            echo 'SMK Automations pipeline completed successfully!'
         }
         failure {
-            echo 'Pipeline failed. Check the stage logs.'
+            echo 'Pipeline failed. Check the logs.'
         }
     }
 }
+EOF
